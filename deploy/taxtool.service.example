@@ -1,0 +1,26 @@
+[Unit]
+Description=Kangaroo Tax Web
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/home/ubuntu/taxtool
+Environment=WEB_HOST=127.0.0.1
+Environment=WEB_PORT=8090
+Environment=WEB_AUTH_REQUIRED=0
+Environment=WEB_SECURE_COOKIE=1
+ExecStart=/home/ubuntu/taxtool/venv/bin/python -m uvicorn webapp:app --host 127.0.0.1 --port 8090 --log-level warning
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=20
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=read-only
+ProtectSystem=full
+ReadWritePaths=/home/ubuntu/taxtool/webdata /home/ubuntu/taxtool/.ocr_cache
+
+[Install]
+WantedBy=multi-user.target

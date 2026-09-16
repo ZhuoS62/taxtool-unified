@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Taxtool 财务工具中心</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main class="portal-shell">
+    <header class="portal-hero">
+      <div class="portal-mark" aria-hidden="true">T</div>
+      <div>
+        <p class="eyebrow">TA X TOOL · 财务工作台</p>
+        <h1>财务工具中心</h1>
+        <p class="portal-subtitle">选择一个工具开始工作，所有工具按用途独立运行。</p>
+      </div>
+      <span class="portal-version">V1.0.1</span>
+    </header>
+
+    <section class="welcome-card" aria-label="工具中心说明">
+      <div>
+        <p class="section-kicker">今日工作入口</p>
+        <h2>你想处理什么？</h2>
+        <p>上传文件、查看结果、下载成品，都从对应工具进入。不同工具的数据和任务相互隔离。</p>
+      </div>
+      <div class="welcome-note"><span aria-hidden="true">✓</span>服务器运行正常</div>
+    </section>
+
+    <section class="tool-grid" aria-label="四个财务工具">
+      <article class="tool-card tool-card--teal">
+        <div class="tool-card__top"><span class="tool-icon" aria-hidden="true">收</span><span class="tool-status tool-status--online">已部署</span></div>
+        <p class="tool-card__eyebrow">TOOL 01</p>
+        <h2>收卡记录表</h2>
+        <p>上传 WPS 云文档导出的 Excel，检查加卡审计，生成并下载同步文件。</p>
+        <ul><li>附件上传</li><li>汇率与公式校验</li><li>异常详情</li></ul>
+        <a class="tool-button" href="https://card.taxtool.top" data-tool="card">进入工具 <span aria-hidden="true">→</span></a>
+      </article>
+
+      <article class="tool-card tool-card--orange">
+        <div class="tool-card__top"><span class="tool-icon" aria-hidden="true">税</span><span class="tool-status tool-status--online">已部署</span></div>
+        <p class="tool-card__eyebrow">TOOL 02</p>
+        <h2>袋鼠报税</h2>
+        <p>上传报税资料，自动识别并生成报税结果，支持批次处理和下载。</p>
+        <ul><li>图片/压缩包处理</li><li>OCR 识别</li><li>结果下载</li></ul>
+        <a class="tool-button" href="https://tax.taxtool.top" data-tool="tax">进入工具 <span aria-hidden="true">→</span></a>
+      </article>
+
+      <article class="tool-card tool-card--blue">
+        <div class="tool-card__top"><span class="tool-icon" aria-hidden="true">对</span><span class="tool-status tool-status--online">已部署</span></div>
+        <p class="tool-card__eyebrow">TOOL 03</p>
+        <h2>匹配代理汇率</h2>
+        <p>上传 Excel，删除失败记录，按充值时间整理，并自动生成充值码前五位和代理信息。</p>
+        <ul><li>附件上传</li><li>充值码前五位</li><li>代理整理</li></ul>
+        <a class="tool-button" href="https://match.taxtool.top" data-tool="recon">进入工具 <span aria-hidden="true">→</span></a>
+      </article>
+
+      <article class="tool-card tool-card--purple">
+        <div class="tool-card__top"><span class="tool-icon" aria-hidden="true">率</span><span class="tool-status tool-status--online">已部署</span></div>
+        <p class="tool-card__eyebrow">TOOL 04</p>
+        <h2>对账处理</h2>
+        <p>上传 XboxAccount 和账单文件，按卡密匹配代理与汇率。</p>
+        <ul><li>双文件上传</li><li>卡密匹配</li><li>结果下载</li></ul>
+        <a class="tool-button" href="https://recon.taxtool.top" data-tool="match">进入工具 <span aria-hidden="true">→</span></a>
+      </article>
+    </section>
+
+    <footer class="portal-footer">
+      <span>Taxtool 财务工具中心</span>
+      <span>文件仅在对应工具任务中处理</span>
+    </footer>
+  </main>
+  <script src="./app.js"></script>
+</body>
+</html>

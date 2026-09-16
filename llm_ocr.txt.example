@@ -1,0 +1,5 @@
+# 第二层「未知版式兜底」用的大模型端点(只做列映射,不参与算钱)
+# 复制成 llm_ocr.txt 并填三行: base_url / api_key / model
+https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1
+sk-xxxxxxxxxxxxxxxxxxxxxxxx
+qwen3.8-flash

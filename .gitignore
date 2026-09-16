@@ -1,0 +1,49 @@
+# 凭据和本机配置
+.env
+.env.*
+!.env.example
+api_key.txt
+tencent_ocr.txt
+llm_ocr.txt
+web_users.txt
+
+# Python / 测试 / IDE
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+.DS_Store
+.idea/
+.vscode/
+
+# 运行时和历史产物
+runtime/
+webdata/
+webdata_match/
+outputs/
+reports/
+backups/
+.ocr_cache/
+*.log
+
+# 业务附件和二进制
+*.xlsx
+!袋鼠报税通用模板.xlsx
+*.xls
+*.csv
+*.jpg
+*.jpeg
+*.png
+!tests/fixtures/*.png
+*.exe
+*.zip
+
+# 临时文件
+~$*
+.~*
+*.tmp
+*.pending
+# 本机迁移来源清单（含绝对路径）
+docs/source-manifest.json

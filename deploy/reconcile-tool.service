@@ -1,0 +1,23 @@
+[Unit]
+Description=Taxtool reconciliation attachment web app
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/opt/taxtool-reconcile/current
+Environment=RECON_JOB_ROOT=/opt/taxtool-reconcile/runtime/reconcile_jobs
+ExecStart=/opt/taxtool-reconcile/current/.venv/bin/uvicorn reconcile_tool.webapp:app --host 127.0.0.1 --port 8091 --log-level warning
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=20
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=full
+ReadWritePaths=/opt/taxtool-reconcile/runtime
+
+[Install]
+WantedBy=multi-user.target

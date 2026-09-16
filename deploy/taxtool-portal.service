@@ -1,0 +1,24 @@
+[Unit]
+Description=Taxtool finance tools portal
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/opt/taxtool-portal/current
+ExecStart=/usr/bin/python3 /opt/taxtool-portal/current/portal_server.py
+Environment=PORTAL_HOST=127.0.0.1
+Environment=PORTAL_PORT=8088
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=20
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=full
+ReadWritePaths=/opt/taxtool-portal
+
+[Install]
+WantedBy=multi-user.target

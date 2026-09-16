@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>收卡记录同步助手-V1.0.1</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main id="app" class="app-shell">
+    <a class="back-home-button" href="https://taxtool.top">← 返回主页</a>
+    <div class="demo-banner demo-banner--live" role="note">
+      <span class="demo-banner__dot" aria-hidden="true"></span>
+      <span>服务器运行 · 附件临时处理 · 原始文件不会被修改</span>
+    </div>
+
+    <header class="hero">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="3" y="3" width="30" height="30" rx="10" fill="currentColor" opacity=".14"/>
+          <path d="M11 18.5 15.5 23 25.5 13" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div>
+        <p class="eyebrow">财务网页工具</p>
+        <h1>收卡记录同步助手 <span class="app-version">V1.0.1</span></h1>
+      </div>
+    </header>
+
+    <nav id="stepper" class="stepper" aria-label="操作步骤">
+      <div data-step="1" class="step is-active">
+        <span class="step__number">1</span>
+        <span class="step__copy"><strong>上传附件</strong><small>选择原始文件</small></span>
+      </div>
+      <div data-step="2" class="step">
+        <span class="step__number">2</span>
+        <span class="step__copy"><strong>自动检查</strong><small>核对网站数据</small></span>
+      </div>
+      <div data-step="3" class="step">
+        <span class="step__number">3</span>
+        <span class="step__copy"><strong>查看结果</strong><small>确认是否完整</small></span>
+      </div>
+      <div data-step="4" class="step">
+        <span class="step__number">4</span>
+        <span class="step__copy"><strong>下载文件</strong><small>保存处理结果</small></span>
+      </div>
+    </nav>
+
+    <section id="screen-file" class="wizard-card screen is-visible" aria-labelledby="file-title">
+      <div class="card-heading">
+        <div>
+          <p class="section-kicker">第 1 步 / 共 4 步</p>
+          <h2 id="file-title">上传今天从 WPS 云文档导出的表格</h2>
+          <p class="helper">请选择原始 Excel 附件。文件会上传到服务器临时处理，原始文件不会被修改。</p>
+        </div>
+        <div class="connection-pill"><span class="status-dot" aria-hidden="true"></span>附件模式</div>
+      </div>
+
+      <input id="file-input" class="sr-only" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+      <div id="drop-zone" class="drop-zone" tabindex="0" role="button" aria-label="选择 Excel 附件">
+        <div class="drop-zone__icon" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M14 5h14l10 10v28H14V5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M28 5v11h10M20 26h12M20 32h12M20 38h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="drop-zone__copy">
+          <strong>把 Excel 附件放到这里</strong>
+          <span>或者点击下方按钮选择文件</span>
+        </div>
+        <button id="choose-file" class="primary-button" type="button">选择 Excel 附件</button>
+        <span class="upload-hint">仅支持 .xlsx，单个文件不超过 20 MB</span>
+      </div>
+
+      <div id="file-card" class="file-card is-hidden" aria-live="polite"></div>
+      <p id="upload-status" class="upload-status" role="status" aria-live="polite"></p>
+
+      <div class="tip-row">
+        <span class="tip-row__icon" aria-hidden="true">i</span>
+        <p>请上传今天从 WPS 云文档导出的原始表格，不要上传已经生成过的“已同步”文件。上传完成后才可以进入下一步。</p>
+      </div>
+
+      <details class="advanced-settings">
+        <summary>高级设置<small>通常不需要修改</small></summary>
+        <div class="advanced-settings__body">
+          <label>手动指定处理日期<input id="date-override" type="date"></label>
+          <p>文件名能识别日期时使用“文件名日期 - 1 天”；文件名没有日期时，默认使用上传当天的前一天。需要处理其他日期时再手动修改。</p>
+        </div>
+      </details>
+
+      <div class="card-footer">
+        <p class="footer-hint">还没有上传附件</p>
+        <button id="to-check" class="primary-button" type="button" disabled>下一步：自动检查</button>
+      </div>
+    </section>
+
+    <section id="screen-check" class="wizard-card screen" aria-labelledby="check-title" hidden>
+      <div class="card-heading">
+        <div>
+          <p class="section-kicker">第 2 步 / 共 4 步</p>
+          <h2 id="check-title">自动检查数据</h2>
+          <p class="helper">系统会自动完成连接、读取、匹配和计算。</p>
+        </div>
+        <div class="connection-pill"><span class="pulse-dot" aria-hidden="true"></span>finance 网站</div>
+      </div>
+      <div id="selected-file-mini" class="selected-file-mini"></div>
+      <div id="check-progress" class="progress-panel">
+        <div class="progress-panel__intro" id="check-intro">准备开始检查</div>
+        <ul class="progress-list">
+          <li data-progress="1"><span>1</span><span>连接finance网站</span><b>待开始</b></li>
+          <li data-progress="2"><span>2</span><span>抓取网址信息</span><b>待开始</b></li>
+          <li data-progress="3"><span>3</span><span>匹配 Excel 中的账号</span><b>待开始</b></li>
+          <li data-progress="4"><span>4</span><span>计算平均汇率</span><b>待开始</b></li>
+        </ul>
+      </div>
+      <div class="action-row">
+        <button id="back-to-file" class="text-button" type="button">← 返回上传附件</button>
+        <button id="start-check" class="primary-button" type="button">开始检查</button>
+      </div>
+    </section>
+
+    <section id="screen-result" class="wizard-card screen" aria-labelledby="result-title" hidden>
+      <div class="card-heading">
+        <div>
+          <p class="section-kicker">第 3 步 / 共 4 步</p>
+          <h2 id="result-title">查看检查结果</h2>
+        </div>
+        <div id="result-state-badge" class="heading-badge">检查结果</div>
+      </div>
+      <div id="result-content"></div>
+      <div class="action-row">
+        <button id="back-to-check" class="secondary-button" type="button">返回检查</button>
+        <button id="confirm-generate" class="primary-button" type="button">确认并生成文件</button>
+        <button id="ignore-error" class="danger-button" type="button" hidden>继续生成</button>
+      </div>
+    </section>
+
+    <section id="screen-confirm" class="wizard-card screen" aria-labelledby="confirm-title" hidden>
+      <div class="card-heading">
+        <div>
+          <p class="section-kicker">第 4 步 / 共 4 步</p>
+          <h2 id="confirm-title">生成前确认</h2>
+        </div>
+        <div id="confirm-state-badge" class="heading-badge">准备生成</div>
+      </div>
+      <div id="confirm-content"></div>
+      <div class="action-row">
+        <button id="cancel-confirm" class="secondary-button" type="button">返回结果</button>
+        <button id="final-generate" class="primary-button" type="button">确认生成</button>
+      </div>
+    </section>
+
+    <section id="screen-success" class="wizard-card screen" aria-labelledby="success-title" hidden>
+      <div class="success-hero">
+        <div class="success-hero__icon" aria-hidden="true">✓</div>
+        <p class="section-kicker">处理完成</p>
+        <h2 id="success-title">文件生成成功</h2>
+        <p>点击下方按钮下载新的同步文件。</p>
+      </div>
+      <div id="success-content"></div>
+      <div class="action-row action-row--center">
+        <button id="download-output" class="primary-button" type="button">下载文件</button>
+        <button id="restart" class="secondary-button" type="button">再次处理</button>
+      </div>
+    </section>
+
+    <p id="live-status" class="sr-only" aria-live="polite"></p>
+
+    <dialog id="login-dialog" class="dialog">
+      <form method="dialog" id="login-form" class="dialog__form">
+        <button class="dialog__close" value="cancel" aria-label="关闭">×</button>
+        <p class="section-kicker">连接设置</p>
+        <h2>修改网站登录信息</h2>
+        <p class="dialog__helper">账号密码只保存在服务器本次运行的内存中，不会写入网页或报告。</p>
+        <label for="login-user">用户名<input id="login-user" type="text" autocomplete="off" placeholder="请输入用户名"></label>
+        <label for="login-password">密码<input id="login-password" type="password" autocomplete="off" placeholder="请输入密码"></label>
+        <div class="action-row">
+          <button value="cancel" class="secondary-button" type="submit">取消</button>
+          <button id="save-login" value="default" class="primary-button" type="submit">保存并重新尝试</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="danger-dialog" class="dialog dialog--danger">
+      <form method="dialog" id="danger-form" class="dialog__form">
+        <button class="dialog__close" value="cancel" aria-label="关闭">×</button>
+        <div class="danger-icon" aria-hidden="true">!</div>
+        <p class="section-kicker section-kicker--danger">需要确认</p>
+        <h2 id="danger-title">网站批次与文件日期不一致</h2>
+        <p id="danger-text" class="dialog__helper">确认批次就是要处理的数据后再继续。</p>
+        <label class="confirm-check" for="risk-check"><input id="risk-check" type="checkbox"> <span>我已了解风险，仍要继续</span></label>
+        <div class="action-row">
+          <button value="cancel" class="secondary-button" type="submit">返回</button>
+          <button id="danger-continue" value="default" class="danger-button" type="submit" disabled>继续生成</button>
+        </div>
+      </form>
+    </dialog>
+  </main>
+  <script src="./app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+{
+  "name": "Taxtool统一开发",
+  "createdOn": "2026-09-14",
+  "tools": [
+    {
+      "name": "财务工具主页",
+      "entry": "portal_server.py",
+      "port": 8088,
+      "domain": "https://taxtool.top",
+      "service": "taxtool-portal.service"
+    },
+    {
+      "name": "收卡记录同步助手",
+      "entry": "app_server.py",
+      "port": 4173,
+      "domain": "https://card.taxtool.top",
+      "service": "card-audit-sync.service"
+    },
+    {
+      "name": "袋鼠报税",
+      "entry": "webapp:app",
+      "port": 8090,
+      "domain": "https://tax.taxtool.top",
+      "service": "taxtool.service"
+    },
+    {
+      "name": "对账处理",
+      "entry": "reconcile_tool.webapp:app",
+      "port": 8091,
+      "domain": "https://match.taxtool.top",
+      "service": "reconcile-tool.service"
+    },
+    {
+      "name": "匹配代理汇率",
+      "entry": "match_webapp:app",
+      "port": 8092,
+      "domain": "https://recon.taxtool.top",
+      "service": "taxtool-match.service"
+    }
+  ]
+}

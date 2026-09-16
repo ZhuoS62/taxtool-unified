@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="data:,">
+  <title>匹配代理汇率-V1.0.1</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main id="app" class="app-shell">
+    <a class="back-home-button" href="https://taxtool.top">← 返回主页</a>
+    <div class="demo-banner demo-banner--live" role="note"><span class="demo-banner__dot" aria-hidden="true"></span><span>服务器运行 · 附件临时处理 · 原始文件不会被修改</span></div>
+    <header class="hero">
+      <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="3" width="30" height="30" rx="10" fill="currentColor" opacity=".14"/><path d="M11 18.5 15.5 23 25.5 13" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div><p class="eyebrow">财务网页工具</p><h1>匹配代理汇率 <span class="app-version">V1.0.1</span></h1><p class="hero-subtitle">上传两份 Excel，按卡密匹配代理和汇率并生成结果。</p></div>
+    </header>
+    <nav class="stepper" aria-label="操作步骤">
+      <div class="step is-active"><span class="step__number">1</span><span class="step__copy"><strong>上传附件</strong><small>选择两份 Excel</small></span></div>
+      <div class="step"><span class="step__number">2</span><span class="step__copy"><strong>自动匹配</strong><small>读取卡密信息</small></span></div>
+      <div class="step"><span class="step__number">3</span><span class="step__copy"><strong>查看结果</strong><small>确认处理状态</small></span></div>
+      <div class="step"><span class="step__number">4</span><span class="step__copy"><strong>下载文件</strong><small>保存匹配结果</small></span></div>
+    </nav>
+    <section class="wizard-card" aria-labelledby="match-title">
+      <div class="card-heading"><div><p class="section-kicker">第 1 步 / 共 4 步</p><h2 id="match-title">上传匹配文件</h2><p class="helper">请分别选择 XboxAccount 表和导出账单，两个文件都选择后才能开始匹配。</p></div></div>
+      <div class="match-file-grid">
+        <div id="match-xbox-drop" class="match-file-card"><p class="section-kicker">文件 1</p><h3>XboxAccount 表</h3><p>要被回填的 Excel 文件，可拖拽到此区域</p><input id="match-xbox" class="sr-only" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"><button id="match-xbox-choose" class="secondary-button" type="button">选择 XboxAccount 表</button><div id="match-xbox-info" class="module-file-list" aria-live="polite"><span class="empty-file">尚未选择</span></div></div>
+        <div id="match-bill-drop" class="match-file-card"><p class="section-kicker">文件 2</p><h3>导出账单</h3><p>含卡密、代理、汇率的 Excel 文件，可拖拽到此区域</p><input id="match-bill" class="sr-only" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"><button id="match-bill-choose" class="secondary-button" type="button">选择导出账单</button><div id="match-bill-info" class="module-file-list" aria-live="polite"><span class="empty-file">尚未选择</span></div></div>
+      </div>
+      <p id="match-status" class="upload-status" role="status" aria-live="polite">请先选择两个 Excel 文件</p>
+      <div id="match-result" class="module-result" hidden></div>
+      <div class="card-footer"><p class="footer-hint">需要同时选择两个文件</p><button id="match-submit" class="primary-button" type="button" disabled>开始匹配</button></div>
+    </section>
+  </main>
+  <script src="/app.js" defer></script>
+</body>
+</html>

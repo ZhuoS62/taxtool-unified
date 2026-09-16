@@ -1,0 +1,137 @@
+{
+  "source": "fixture（本地模拟网站“加卡审计”返回，非真实网站数据）",
+  "page_date": "2026-09-08",
+  "columns_confirmed": ["xbox_account", "country", "total_face", "avg_rate", "total_value", "txn_count"],
+  "records": [
+    {
+      "date": "2026-09-08",
+      "xbox_account": "  BZVDVOXL11@OUTLOOK.COM\u200b ",
+      "country": "US",
+      "total_face": 400,
+      "avg_rate": 0.5,
+      "total_value": 200,
+      "txn_count": 2,
+      "note": "规则6完整示例：旧H=65 旧I=4.6 -> 新I=(65*4.6+400*0.5)/465≈1.0731182796；同时验证账号大小写/首尾空格/零宽字符标准化"
+    },
+    {
+      "date": "2026-09-08",
+      "xbox_account": "axpqajti30507@outlook.com",
+      "country": "US",
+      "total_face": 100,
+      "avg_rate": 0,
+      "total_value": 0,
+      "txn_count": 1,
+      "note": "规则5：网站汇率为0，F/G/H更新，I保留旧值4.4"
+    },
+    {
+      "date": "2026-09-08",
+      "xbox_account": "xjxdtatoio71152@outlook.com",
+      "country": "US",
+      "total_face": 35,
+      "avg_rate": 6,
+      "total_value": 210,
+      "txn_count": 1,
+      "note": "规则8：旧I是公式且带缓存值4.27 -> 参与加权后写数字"
+    },
+    {
+      "date": "2026-09-08",
+      "xbox_account": "aiwvailoq37864@outlook.com",
+      "country": "US",
+      "total_face": 50,
+      "avg_rate": 4.8,
+      "total_value": 240,
+      "txn_count": 1
+    },
+    {
+      "date": "2026-09-08",
+      "xbox_account": "aiwvailoq37864@outlook.com",
+      "country": "US",
+      "total_face": 30,
+      "avg_rate": 4.9,
+      "total_value": 147,
+      "txn_count": 1,
+      "note": "与上一条同账号 -> source_duplicate_account，不求和、跳过"
+    },
+    {
+      "date": "2026-09-08",
+      "xbox_account": "dyszhtgjsh297@outlook.com",
+      "sheet_expected": "代加",
+      "country": "CN",
+      "total_face": 50,
+      "avg_rate": 5,
+      "total_value": 250,
+      "txn_count": 1,
+      "note": "F=25 且 old_H=25 相等 -> F保留，H=75，I=(25*6.1+50*5)/75"
+    },
+    {
+      "date": "2026-09-08",
+      "xbox_account": "njxb2542@ggbsd.com",
+      "country": "US",
+      "total_face": 10,
+      "avg_rate": 4,
+      "total_value": 40,
+      "txn_count": 1,
+      "note": "规则7无旧库存：F/G/H/I单元格原本都不存在，H/I按需插入"
+    },
+    {
+      "date": "2026-09-08",
+      "xbox_account": "beibblbt1227@outlook.com",
+      "country": "CZ",
+      "total_face": 20,
+      "avg_rate": 0,
+      "total_value": 0,
+      "txn_count": 1,
+      "note": "无旧库存 + 网站汇率0：只写G=20、H缓存20（保留公式），I保持空"
+    },
+    {
+      "date": "2026-09-08",
+      "xbox_account": "gzrivjtj85194@outlook.com",
+      "country": "BR",
+      "total_face": -5,
+      "avg_rate": 0.8,
+      "total_value": -4,
+      "txn_count": 1,
+      "note": "总面额负数 -> invalid_source_amount，不写入不猜测"
+    },
+    {
+      "date": "2026-09-08",
+      "xbox_account": "yvrwjogidx969@outlook.com",
+      "country": "US",
+      "total_face": "abc",
+      "avg_rate": 4,
+      "total_note": "文本面额",
+      "txn_count": 1,
+      "note": "总面额为文本 -> invalid_source_amount"
+    },
+    {
+      "date": "2026-09-08",
+      "xbox_account": "mebx0844@ggbsd.com",
+      "country": "CN",
+      "total_face": 0,
+      "avg_rate": 5,
+      "total_value": 0,
+      "txn_count": 1,
+      "note": "总面额0为有效非负数：G写0；H公式保留（缓存0）；无旧库存I=5"
+    },
+    {
+      "date": "2026-09-07",
+      "xbox_account": "hcfowsbqwp6091@outlook.com",
+      "country": "US",
+      "total_face": 999,
+      "avg_rate": 5,
+      "total_value": 4995,
+      "txn_count": 1,
+      "note": "日期不属于 --date 2026-09-08 -> source_date_mismatch 剔除，防止把最新页数据当目标日期"
+    },
+    {
+      "date": "2026-09-08",
+      "xbox_account": "not.exist@nowhere.example",
+      "country": "US",
+      "total_face": 10,
+      "avg_rate": 5,
+      "total_value": 50,
+      "txn_count": 1,
+      "note": "目标表不存在该账号 -> target_account_not_found"
+    }
+  ]
+}

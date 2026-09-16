@@ -1,0 +1,23 @@
+[Unit]
+Description=Card Audit Sync attachment web app
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/opt/card-audit-sync/current
+EnvironmentFile=/etc/card-audit-sync/app.env
+ExecStart=/opt/card-audit-sync/current/.venv/bin/python /opt/card-audit-sync/current/app_server.py
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=20
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=full
+ReadWritePaths=/opt/card-audit-sync/runtime
+
+[Install]
+WantedBy=multi-user.target

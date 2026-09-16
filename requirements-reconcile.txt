@@ -1,0 +1,5 @@
+# 对账处理网页工具独立依赖（不修改现有收卡同步工具的 requirements.txt）
+fastapi>=0.115,<1
+uvicorn>=0.30,<1
+python-multipart>=0.0.9,<1
+openpyxl>=3.1,<4

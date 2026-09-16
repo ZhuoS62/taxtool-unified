@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="data:,">
+  <title>对账处理 · Taxtool</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main class="shell">
+    <a class="back-home-button" href="https://taxtool.top">← 返回主页</a>
+    <div class="banner"><span class="dot"></span>本机/服务器运行 · 原始附件不会被修改</div>
+    <header class="hero">
+      <div class="mark">对</div>
+      <div><p class="eyebrow">TA X TOOL · TOOL 03</p><h1>对账处理 <span>V1.0.0</span></h1><p>整理充值码前五位和代理信息，快速生成可继续使用的 Excel 文件。</p></div>
+    </header>
+    <section id="upload-card" class="card upload-card">
+      <div class="heading"><div><p class="kicker">第 1 步 / 共 2 步</p><h2>上传 Excel 附件</h2><p class="muted">程序会删除“充值状态=失败”的行，并按充值时间排序。</p></div><div class="pill">附件模式</div></div>
+      <input id="file-input" class="sr-only" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+      <div id="drop-zone" class="drop-zone" tabindex="0" role="button" aria-label="选择对账 Excel 附件">
+        <div class="file-icon" aria-hidden="true">X</div>
+        <strong>把 Excel 附件放到这里</strong>
+        <small>或点击按钮选择文件 · 仅支持 .xlsx，最大 20 MB</small>
+        <button id="choose-file" class="primary" type="button">选择文件</button>
+      </div>
+      <div id="file-info" class="file-info" hidden></div>
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+      <div class="tip"><b>处理内容</b><span>插入“充值码前五位”和“代理”两列；未知充值人员的代理留空；所有工作表单元格设置为水平、垂直居中。</span></div>
+      <div class="actions"><button id="process" class="primary" type="button" disabled>开始处理</button></div>
+    </section>
+    <section id="result" class="card result-card" hidden>
+      <div class="heading"><div><p class="kicker">第 2 步 / 共 2 步</p><h2>处理完成</h2><p class="muted">请核对下面的处理摘要，再下载文件。</p></div><div class="pill pill--success">可以下载</div></div>
+      <div id="summary"></div>
+      <div class="actions"><button id="download" class="primary" type="button">下载文件</button><button id="again" class="secondary" type="button">再次处理</button></div>
+    </section>
+  </main>
+  <script src="./app.js" defer></script>
+</body>
+</html>

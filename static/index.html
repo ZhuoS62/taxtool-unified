@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="data:,">
+  <title>袋鼠报税-V1.0.2</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main id="app" class="app-shell">
+    <a class="back-home-button" href="https://taxtool.top">← 返回主页</a>
+    <div class="demo-banner demo-banner--live" role="note"><span class="demo-banner__dot" aria-hidden="true"></span><span>服务器运行 · 附件临时处理 · 原始文件不会被修改</span></div>
+    <header class="hero">
+      <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="3" width="30" height="30" rx="10" fill="currentColor" opacity=".14"/><path d="M11 18.5 15.5 23 25.5 13" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div><p class="eyebrow">财务网页工具</p><h1>袋鼠报税 <span class="app-version">V1.0.2</span></h1><p class="hero-subtitle">上传当天的银行截图，系统识别入账并生成报税 Excel。</p></div>
+    </header>
+    <nav class="stepper" aria-label="操作步骤">
+      <div class="step is-active"><span class="step__number">1</span><span class="step__copy"><strong>上传附件</strong><small>选择截图或 ZIP</small></span></div>
+      <div class="step"><span class="step__number">2</span><span class="step__copy"><strong>自动识别</strong><small>读取入账信息</small></span></div>
+      <div class="step"><span class="step__number">3</span><span class="step__copy"><strong>查看结果</strong><small>确认处理状态</small></span></div>
+      <div class="step"><span class="step__number">4</span><span class="step__copy"><strong>下载文件</strong><small>保存报税结果</small></span></div>
+    </nav>
+    <section class="wizard-card" aria-labelledby="tax-title">
+      <div class="card-heading"><div><p class="section-kicker">第 1 步 / 共 4 步</p><h2 id="tax-title">上传袋鼠报税附件</h2><p class="helper">请选择当天的银行截图，可以一次选择多张图片，也可以上传一个 ZIP 压缩包。</p></div></div>
+      <input id="tax-files" class="sr-only" type="file" accept=".jpg,.jpeg,.png,.zip,image/jpeg,image/png,application/zip" multiple>
+      <div id="tax-drop-zone" class="drop-zone" tabindex="0" role="button" aria-label="选择袋鼠报税附件"><div class="drop-zone__icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M14 5h14l10 10v28H14V5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M28 5v11h10M20 26h12M20 32h12M20 38h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div><div class="drop-zone__copy"><strong>把截图或 ZIP 放到这里</strong><span>或者点击下方按钮选择文件</span></div><button id="tax-choose" class="primary-button" type="button">选择报税附件</button><span class="upload-hint">支持 JPG、PNG、ZIP；最多 40 个文件，单个不超过 8 MB</span></div>
+      <div id="tax-file-list" class="module-file-list" aria-live="polite"></div>
+      <p id="tax-status" class="upload-status" role="status" aria-live="polite">还没有选择附件</p>
+      <div id="tax-progress" class="progress-card" hidden>
+        <div class="progress-card__head"><strong id="tax-progress-stage">准备识别</strong><span id="tax-progress-percent">0%</span></div>
+        <div class="progress-track" aria-hidden="true"><div id="tax-progress-bar" class="progress-bar"></div></div>
+        <p id="tax-progress-meta">等待开始</p>
+      </div>
+      <div id="tax-result" class="module-result" hidden></div>
+      <div class="card-footer"><div></div><div class="card-footer__actions"><button id="tax-submit" class="primary-button" type="button" disabled>开始识别</button><button id="tax-download" class="secondary-button" type="button" disabled>下载附件</button></div></div>
+    </section>
+  </main>
+  <script src="./app.js" defer></script>
+</body>
+</html>
