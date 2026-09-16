@@ -6,7 +6,8 @@
 3. 将“充值码国家”改名为“充值码汇率”；
 4. 在“充值码”右侧插入“充值码前五位”和“代理”；
 5. 根据“充值码”和“充值人员”填充新列；
-6. 将工作表单元格设置为水平/垂直居中。
+6. 将工作表单元格设置为水平/垂直居中；
+7. 将所有输出工作表冻结在第一行。
 """
 from __future__ import annotations
 
@@ -44,6 +45,10 @@ PERSON_TO_AGENT = {
     "希锐1": "希锐",
     "希锐2": "希锐",
     "希锐3": "希锐",
+    "先锋": "先锋",
+    "橙立": "宇宙",
+    "Lucky": "Lucky",
+    "龙骧": "龙骧",
 }
 
 
@@ -275,6 +280,7 @@ def process_workbook(input_path: str | Path, output_path: str | Path | None = No
     wb = openpyxl.load_workbook(input_path, data_only=False)
     summary = ProcessSummary(input_path=input_path, output_path=output_path)
     for ws in wb.worksheets:
+        ws.freeze_panes = "A2"
         summary.sheets.append(process_sheet(ws))
     wb.save(output_path)
     return summary

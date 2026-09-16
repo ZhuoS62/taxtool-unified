@@ -62,6 +62,43 @@ def test_process_matches_exe_behavior(tmp_path):
             assert cell.alignment.vertical == "center"
 
 
+def test_new_recharge_people_map_to_expected_agents(tmp_path):
+    expected = {
+        "先锋": "先锋",
+        "橙立": "宇宙",
+        "Lucky": "Lucky",
+        "龙骧": "龙骧",
+    }
+    for person, agent in expected.items():
+        assert PERSON_TO_AGENT[person] == agent
+
+    source = tmp_path / "input.xlsx"
+    output = tmp_path / "output.xlsx"
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.append(["充值码", "充值人员", "充值时间", "充值状态"])
+    for index, person in enumerate(expected, 1):
+        ws.append([f"CODE{index:05d}", person, None, "成功"])
+    wb.save(source)
+
+    process_workbook(source, output)
+    result = openpyxl.load_workbook(output).active
+    for row, agent in enumerate(expected.values(), 2):
+        assert result.cell(row, 3).value == agent
+
+
+def test_all_output_sheets_freeze_first_row(tmp_path):
+    source = tmp_path / "input.xlsx"
+    output = tmp_path / "output.xlsx"
+    make_book(source)
+
+    process_workbook(source, output)
+
+    workbook = openpyxl.load_workbook(output)
+    assert workbook.sheetnames == ["充值记录", "其他"]
+    assert all(ws.freeze_panes == "A2" for ws in workbook.worksheets)
+
+
 def test_unknown_person_is_left_blank_and_existing_prefix_is_skipped(tmp_path):
     source = tmp_path / "input.xlsx"
     output = tmp_path / "output.xlsx"
