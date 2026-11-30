@@ -38,26 +38,18 @@ python3 -m pip install -r requirements-all.txt
 
 ## 本机启动
 
-分别打开终端，在本目录执行：
+统一入口只负责本机启动，不合并进程，也不会改变鉴权配置。按需在不同终端启动各服务：
 
 ```bash
-# 主页
-python3 portal_server.py
-
-# 收卡记录同步助手
-python3 app_server.py
-
-# 袋鼠报税
-WEB_AUTH_REQUIRED=0 python3 -m uvicorn webapp:app --host 127.0.0.1 --port 8090
-
-# 对账处理
-python3 -m uvicorn reconcile_tool.webapp:app --host 127.0.0.1 --port 8091
-
-# 匹配代理汇率
-WEB_AUTH_REQUIRED=0 python3 -m uvicorn match_webapp:app --host 127.0.0.1 --port 8092
+python3 scripts/service.py list
+python3 scripts/service.py run portal
+python3 scripts/service.py run card
+python3 scripts/service.py run tax
+python3 scripts/service.py run reconcile
+python3 scripts/service.py run match
 ```
 
-本机主页默认是：`http://127.0.0.1:8088/`。
+默认只绑定 `127.0.0.1`。用 `--port` 指定本次端口，用 `--dry-run` 只预览命令。原来的 Python/uvicorn 命令和线上 systemd 配置仍然可用。本机主页默认是 `http://127.0.0.1:8088/`。
 
 ## 测试与线上检查
 
@@ -72,6 +64,7 @@ WEB_AUTH_REQUIRED=0 python3 -m uvicorn match_webapp:app --host 127.0.0.1 --port 
 ## 目录说明
 
 - `tests/`：两个原项目的测试已合并，文件名没有冲突。
+- `scripts/service.py`：本机入口清单及运行器；每个工具仍是独立进程。
 - `deploy/`：当前四个工具和主页的 Nginx/systemd 配置示例。
 - `docs/superpowers/plans/2026-09-14-unified-taxtool-workspace.md`：本次汇总计划。
 - `袋鼠报税通用模板.xlsx`：袋鼠报税运行所需模板，不是业务成品表。
