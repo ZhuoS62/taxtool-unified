@@ -4,6 +4,7 @@ const $ = (id) => document.getElementById(id);
 const escapeHtml = (value) => String(value).replace(/[&<>'"]/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;","'":"&#39;",'"':"&quot;"}[c]));
 function fmtBytes(n){return n<1024*1024?`${Math.ceil(n/1024)} KB`:`${(n/1024/1024).toFixed(1)} MB`;}
 function setFile(file){
+  $("use-sample").disabled = Boolean(file);
   state.file=file; $("process").disabled=!file; $("file-info").hidden=!file;
   if(file) $("file-info").innerHTML=`<div class="file-icon" aria-hidden="true">X</div><div><strong>${escapeHtml(file.name)}</strong><small>${fmtBytes(file.size)} · 等待处理</small></div>`;
 }
@@ -23,4 +24,23 @@ function renderSummary(s){
 $("choose-file").addEventListener("click",()=>$("file-input").click()); $("file-input").addEventListener("change",e=>setFile(e.target.files[0])); $("process").addEventListener("click",processFile);
 $("drop-zone").addEventListener("click",e=>{if(!e.target.closest("button"))$("file-input").click();}); $("drop-zone").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("file-input").click();}});
 ["dragenter","dragover"].forEach(t=>$("drop-zone").addEventListener(t,e=>{e.preventDefault();$("drop-zone").classList.add("is-dragging");})); ["dragleave","drop"].forEach(t=>$("drop-zone").addEventListener(t,e=>{e.preventDefault();$("drop-zone").classList.remove("is-dragging");})); $("drop-zone").addEventListener("drop",e=>setFile(e.dataTransfer.files[0]));
-$("download").addEventListener("click",()=>{if(state.downloadUrl)window.location.href=state.downloadUrl;}); $("again").addEventListener("click",()=>{state.file=null;state.jobId="";state.downloadUrl="";$("file-input").value="";$("file-info").hidden=true;$("process").disabled=true;$("result").hidden=true;$("upload-card").hidden=false;$("status").textContent="";});
+$("download").addEventListener("click",()=>{if(state.downloadUrl)window.location.href=state.downloadUrl;}); $("again").addEventListener("click",()=>{$("use-sample").disabled=false;state.file=null;state.jobId="";state.downloadUrl="";$("file-input").value="";$("file-info").hidden=true;$("process").disabled=true;$("result").hidden=true;$("upload-card").hidden=false;$("status").textContent="";});
+
+async function sampleFile(url, name) {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error("示例附件加载失败，请重试");
+  return new File([await response.blob()], name);
+}
+
+$("use-sample").addEventListener("click", async () => {
+  const button = $("use-sample");
+  button.disabled = true;
+  try {
+    const file = await sampleFile("sample.xlsx", "示例-充值记录.xlsx");
+    if (!state.file) setFile(file);
+  } catch (error) {
+    $("status").textContent = error.message;
+  } finally {
+    button.disabled = Boolean(state.file);
+  }
+});

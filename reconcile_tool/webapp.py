@@ -97,6 +97,11 @@ def index() -> str:
     return (STATIC / "index.html").read_text(encoding="utf-8")
 
 
+@app.get("/sample.xlsx")
+def sample():
+    return FileResponse(STATIC / "sample.xlsx")
+
+
 @app.get("/styles.css")
 def styles() -> FileResponse:
     return FileResponse(STATIC / "styles.css", media_type="text/css")
