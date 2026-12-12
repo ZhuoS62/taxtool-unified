@@ -1,6 +1,7 @@
 "use strict";
 
 const state = {
+  demo: false,
   step: 1,
   jobId: "",
   fileName: "",
@@ -144,30 +145,37 @@ function renderFileCard() {
   hint.textContent = "附件已上传，可以继续";
 }
 
-async function uploadFile(file) {
+async function uploadFile(file, demo = false) {
   if (state.uploading) return;
-  if (!file || !file.name.toLowerCase().endsWith(".xlsx")) {
+  if (!demo && (!file || !file.name.toLowerCase().endsWith(".xlsx"))) {
     $("upload-status").textContent = "请选择 .xlsx 格式的 Excel 文件。";
     return;
   }
   state.uploading = true;
   state.jobId = "";
-  state.fileName = file.name;
-  state.fileSize = file.size;
+  state.fileName = demo ? "示例收卡记录表.xlsx" : file.name;
+  state.fileSize = demo ? 0 : file.size;
+  if (demo || state.demo) {
+    state.dateOverride = "";
+    $("date-override").value = "";
+  }
+  state.demo = demo;
+  $("date-override").disabled = demo;
+  $("use-sample").disabled = true;
   state.businessDate = "";
   renderFileCard();
   $("choose-file").disabled = true;
   $("upload-status").innerHTML = '<span class="spinner" aria-hidden="true"></span>正在上传附件，请稍候……';
-  announce(`正在上传 ${file.name}`);
+  announce(`正在载入 ${state.fileName}`);
   try {
     const form = new FormData();
-    form.append("file", file, file.name);
-    const response = await fetch("/api/upload", { method: "POST", body: form });
+    if (!demo) form.append("file", file, file.name);
+    const response = await fetch(demo ? "/api/sample" : "/api/upload", { method: "POST", body: demo ? null : form });
     const data = await response.json().catch(() => ({}));
     if (!response.ok || !data.ok) throw new Error(data.message || `上传失败（HTTP ${response.status}）`);
     state.jobId = data.jobId;
-    state.fileName = data.fileName || file.name;
-    state.fileSize = data.size || file.size;
+    state.fileName = data.fileName || state.fileName;
+    state.fileSize = data.size || state.fileSize;
     state.businessDate = data.businessDate || "";
     $("upload-status").textContent = data.message || "附件已上传，可以开始检查。";
     renderFileCard();
@@ -179,6 +187,7 @@ async function uploadFile(file) {
     announce("附件上传失败");
   } finally {
     state.uploading = false;
+    $("use-sample").disabled = false;
     $("choose-file").disabled = false;
     $("file-input").value = "";
   }
@@ -245,6 +254,10 @@ async function runCheck() {
   $("start-check").disabled = true;
   const startedAt = Date.now();
   setCheckRunning(true);
+  if (state.demo) {
+    $("check-intro").textContent = "正在核对模拟审计数据";
+  }
+  document.querySelector(".progress-list li span:nth-child(2)").textContent = state.demo ? "读取模拟审计来源" : "连接finance网站";
   announce("开始检查");
   try {
     const data = await api("/api/check", { jobId: state.jobId, date: state.dateOverride || state.businessDate || null });
@@ -273,7 +286,7 @@ function metricGrid(s) {
   const right = Math.max(0, (s.sourceRecords || 0) - wrong);
   return `
     <div class="metric-grid">
-      <div class="metric"><strong>${s.sourceRecords}</strong><span>总 · 网站记录</span></div>
+      <div class="metric"><strong>${s.sourceRecords}</strong><span>${state.demo ? "总 · 示例记录" : "总 · 网站记录"}</span></div>
       <div class="metric"><strong>${right}</strong><span>对 · 正常处理</span></div>
       <div class="metric${wrong ? " metric--danger" : ""}"><strong>${wrong}</strong><span>错 · 关键异常</span></div>
     </div>`;
@@ -573,6 +586,7 @@ function showSuccess(s) {
 
 /* ---------------- 事件绑定 ---------------- */
 
+$("use-sample").addEventListener("click", () => uploadFile(null, true));
 $("choose-file").addEventListener("click", () => $("file-input").click());
 $("drop-zone").addEventListener("click", (event) => {
   if (!event.target.closest("button")) $("file-input").click();
@@ -676,6 +690,8 @@ $("download-output").addEventListener("click", () => {
   if (state.downloadUrl) window.location.href = state.downloadUrl;
 });
 $("restart").addEventListener("click", () => {
+  state.demo = false;
+  $("date-override").disabled = false;
   state.jobId = "";
   state.fileName = "";
   state.fileSize = 0;

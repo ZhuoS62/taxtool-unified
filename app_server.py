@@ -133,6 +133,8 @@ def infer_file_date(name: str):
 
 def job_business_date(job: UploadJob) -> str:
     """优先使用文件名日期；任意文件名则固定为上传日期的前一天。"""
+    if (job.directory / ".sample").exists():
+        return "2026-09-08"
     inferred = infer_file_date(job.original_name)
     if inferred:
         return inferred
@@ -413,10 +415,22 @@ def get_job(job_id: str) -> UploadJob:
 def run_job(job_id: str, write: bool, date: str | None = None,
             allow_partial: bool = False, allow_batch_mismatch: bool = False) -> dict:
     job = get_job(job_id)
-    result = run_daily(job.input_name, write=write, date=date,
-                       allow_partial=allow_partial,
-                       allow_batch_mismatch=allow_batch_mismatch,
-                       root=job.directory)
+    if (job.directory / ".sample").exists():
+        from card_audit_sync import source_adapter, sync
+
+        records = source_adapter.load_fixture(str(STATIC_DIR / "sample-source.json"))
+        output = job.directory / "示例收卡记录表-已同步.xlsx"
+        summary = sync.run_sync(
+            str(job.directory / job.input_name), records, job_business_date(job),
+            apply_local=write, output_path=str(output) if write else None,
+            report_dir=str(job.directory / "reports"),
+        )
+        result = {"exit_code": 4 if summary["final_result"] == "blocked" else 0, "summary": summary}
+    else:
+        result = run_daily(job.input_name, write=write, date=date,
+                           allow_partial=allow_partial,
+                           allow_batch_mismatch=allow_batch_mismatch,
+                           root=job.directory)
     page_result = build_result(result, write=write, job_id=job_id)
     with _JOBS_LOCK:
         job.last_result = page_result
@@ -625,6 +639,11 @@ class Handler(BaseHTTPRequestHandler):
         _cleanup_jobs()
         path = urlparse(self.path).path
         try:
+            if path == "/api/sample":
+                job = create_upload_job("示例收卡记录表.xlsx", (STATIC_DIR / "sample.xlsx").read_bytes())
+                (job.directory / ".sample").touch()
+                self._json({"ok": True, **_job_meta(job), "message": "已载入虚构记录及模拟审计来源"})
+                return
             if path == "/api/upload":
                 content_type = self.headers.get("Content-Type", "")
                 if not content_type.lower().startswith("multipart/form-data"):

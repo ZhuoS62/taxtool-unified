@@ -47,3 +47,10 @@ backups/
 *.pending
 # 本机迁移来源清单（含绝对路径）
 docs/source-manifest.json
+
+# 随工具发布的虚构示例附件
+!/prototype/sample.xlsx
+!/static/sample.png
+!/match_static/sample-account.xlsx
+!/match_static/sample-bill.xlsx
+!/reconcile_tool/static/sample.xlsx

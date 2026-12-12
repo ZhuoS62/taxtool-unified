@@ -1,0 +1,15 @@
+{
+  "source": "pytest",
+  "page_date": "2026-09-08",
+  "records": [
+    {
+      "date": "2026-09-08",
+      "xbox_account": "demo@example.invalid",
+      "country": "US",
+      "total_face": 400,
+      "avg_rate": 0.5,
+      "total_value": 200,
+      "txn_count": 1
+    }
+  ]
+}
