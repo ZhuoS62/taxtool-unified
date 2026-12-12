@@ -342,6 +342,29 @@ class ReportTaxRegressionTests(unittest.TestCase):
         self.assertEqual([(r["date"], r["amount"]) for r in rows],
                          [("2026/09/08", 800)])
 
+    def test_ledger_layout_skips_explicit_negative_oldest_transaction(self):
+        """最旧一笔没有更旧余额可比，但原文明确有负号时必须当支出排除。"""
+        data = {
+            "text": [
+                "跨行轉帳 $1,680",
+                "09/15-900000000001 $7,660",
+                "跨行轉帳 - $50,000",
+                "09/15-900000000002 $5,980",
+            ],
+            "conf": ["95"] * 4,
+            "left": [40] * 4,
+            "top": [30, 90, 270, 330],
+            "width": [400] * 4,
+            "height": [24] * 4,
+        }
+
+        rows = report_tax._parse_ocr_data(
+            data, Image.new("L", (614, 296)), "expense.png", scale=1,
+        )
+
+        self.assertEqual([(r["date"], r["amount"]) for r in rows],
+                         [("2026/09/15", 1680)])
+
     def test_two_column_layout_recovers_missing_amount_from_balance(self):
         """金額行的 "+1" 被 OCR 融進數字讀成 "41,525" 時,整行配不上正負號。
         這種漏筆等於少報收入,要用餘額列反推補回 (新餘額 - 舊餘額)。"""

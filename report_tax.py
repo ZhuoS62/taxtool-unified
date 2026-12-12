@@ -114,6 +114,10 @@ AMOUNT_RE = re.compile(r"-?\s*\d{1,3}(?:,\d{3})*(?!\d)|-?\s*\d+")
 # 没 NT$、没正负号、日期只有月/日,金额在上一行行尾,餘額在本行行尾。
 LEDGER_REF_RE = re.compile(r"^\s*(\d{1,2})/(\d{1,2})\s*[-\u2013\u2014]\s*(\d{6,})")
 DOLLAR_TAIL_RE = re.compile(r"\$\s*([\d,]{2,12})\s*$")
+NEGATIVE_SIGNS = "-—–−一"
+EXPLICIT_NEGATIVE_DOLLAR_RE = re.compile(
+    rf"(?:[{NEGATIVE_SIGNS}]\s*(?:NT\s*)?\$|(?:NT\s*)?\$\s*[{NEGATIVE_SIGNS}])\s*[\d,]+"
+)
 DEPOSIT_DETAIL_RE = re.compile(r"\b\d{3,4}\s*[-—–]+\s*\d{10,}\b")
 
 
@@ -711,6 +715,11 @@ def _looks_ledger(rows: list[dict]) -> bool:
     return len(hits) >= 2
 
 
+def _has_explicit_negative_amount(text) -> bool:
+    """只识别紧邻金额的负号，避免把日期/流水号中的连字符误判为支出。"""
+    return bool(EXPLICIT_NEGATIVE_DOLLAR_RE.search(str(text or "")))
+
+
 def _parse_ledger_layout(rows: list[dict], image_name: str) -> list[dict]:
     """解析摘要列表版式。**收支方向不靠字样、不靠猜,靠餘額链算**:
     截图是新→旧,所以 本笔增减额 = 本行餘額 - 下一行(旧一笔)餘額。
@@ -726,17 +735,21 @@ def _parse_ledger_layout(rows: list[dict], image_name: str) -> list[dict]:
         if not bal or not amt:
             continue
         month, day, ref = m.groups()
+        amount_text = rows[idx - 1]["text"]
         items.append({
             "date": f"{_ledger_year()}/{int(month):02d}/{int(day):02d}",
             "time": ref,                       # 这种版式没有时间,用流水号做唯一键防误合并
             "amount": int(amt.group(1).replace(",", "")),
             "src": image_name,
             "balance": int(bal.group(1).replace(",", "")),
+            "negative": _has_explicit_negative_amount(amount_text),
             "delta": 0,
         })
 
     kept = []
     for pos, item in enumerate(items):
+        if item.pop("negative", False):
+            continue                            # 原文明确负号 = 支出，即使是最旧一笔也排除
         if pos + 1 < len(items) and items[pos + 1]["balance"] is not None:
             delta = item["balance"] - items[pos + 1]["balance"]
         else:
@@ -971,13 +984,15 @@ def _items_from_model_rows(rows: list, image_name: str, reference_text: str = ""
             dropped += 1
             continue
         amount_text = str(row.get("amount", ""))
+        raw_text = str(row.get("raw", ""))
         item = {
             "date": f"{year}/{int(month):02d}/{int(day):02d}",
             "time": str(row.get("time", "")).strip(),
             "amount": int(amount_digits),
             "src": image_name,
             "balance": int(_digits(row.get("balance"))) if _digits(row.get("balance")) else None,
-            "negative": any(ch in amount_text for ch in "-\u2014\u2013"),
+            "negative": (any(ch in amount_text for ch in NEGATIVE_SIGNS)
+                         or _has_explicit_negative_amount(raw_text)),
         }
         items.append(item)
     if dropped:

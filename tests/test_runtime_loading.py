@@ -153,6 +153,23 @@ class CloudOnlyBackendTests(unittest.TestCase):
         self.assertEqual([e["amount"] for e in entries], [1350, 700, 2750])
         self.assertEqual(sum(e["amount"] for e in entries), 4800)
 
+    def test_model_raw_negative_is_skipped_when_amount_loses_sign(self):
+        """模型 amount 漏负号时，raw 中的明确负号仍必须阻止支出进入收入。"""
+        model_rows = [
+            {"date": "09/15", "time": "", "amount": "$1,680",
+             "balance": "$7,660",
+             "raw": "跨行轉帳 $1,680 | 09/15-900000000001 $7,660"},
+            {"date": "09/15", "time": "", "amount": "$50,000",
+             "balance": "$5,980",
+             "raw": "跨行轉帳 - $50,000 | 09/15-900000000002 $5,980"},
+        ]
+        reference = " ".join(row["raw"] for row in model_rows)
+
+        items = rt._items_from_model_rows(model_rows, "expense.png", reference)
+        finalized = rt._finalize_model_items(items, "expense.png")
+
+        self.assertEqual([item["amount"] for item in finalized], [1680])
+
     def test_save_llm_config_roundtrip(self):
         """GUI 上配 Base URL / Key / Model,要能被 _llm_config() 读回来。"""
         import tempfile
