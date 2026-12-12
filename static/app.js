@@ -74,9 +74,15 @@ function mergeFiles(existing, incoming) {
     return true;
   });
 }
+let sampleSelection = null;
 function setFiles(files) {
   const incoming = files.filter((file) => /\.(jpg|jpeg|png|zip)$/i.test(file.name));
+  if (sampleSelection && incoming.length && !incoming.includes(sampleSelection)) {
+    state.files = state.files.filter(file => file !== sampleSelection);
+    sampleSelection = null;
+  }
   state.files = mergeFiles(state.files, incoming);
+  $("use-sample").disabled = Boolean(state.files.length);
   renderFiles();
 }
 function bindPicker() {
@@ -132,3 +138,24 @@ $("tax-download").addEventListener("click", () => {
   if (state.downloadUrl) window.location.href = state.downloadUrl;
 });
 bindPicker(); renderFiles(); setDownloadState(false);
+
+async function sampleFile(url, name) {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error("示例附件加载失败，请重试");
+  return new File([await response.blob()], name);
+}
+
+$("use-sample").addEventListener("click", async () => {
+  const button = $("use-sample");
+  button.disabled = true;
+  try {
+    const file = await sampleFile("sample.png", "示例-银行截图.png");
+    if (state.files.length || state.polling) return;
+    sampleSelection = file;
+    setFiles([file]);
+  } catch (error) {
+    $("tax-status").textContent = error.message;
+  } finally {
+    button.disabled = Boolean(state.files.length);
+  }
+});

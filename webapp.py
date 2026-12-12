@@ -142,6 +142,11 @@ def index(request: Request):
     return HTMLResponse(template.replace("<!--AUTH_STATUS-->", identity))
 
 
+@app.get("/sample.png")
+def sample():
+    return FileResponse(STATIC / "sample.png")
+
+
 @app.get("/styles.css")
 def styles():
     return FileResponse(STATIC / "styles.css", media_type="text/css")

@@ -25,6 +25,7 @@
       <div class="card-heading"><div><p class="section-kicker">第 1 步 / 共 4 步</p><h2 id="tax-title">上传袋鼠报税附件</h2><p class="helper">请选择当天的银行截图，可以一次选择多张图片，也可以上传一个 ZIP 压缩包。</p></div></div>
       <input id="tax-files" class="sr-only" type="file" accept=".jpg,.jpeg,.png,.zip,image/jpeg,image/png,application/zip" multiple>
       <div id="tax-drop-zone" class="drop-zone" tabindex="0" role="button" aria-label="选择袋鼠报税附件"><div class="drop-zone__icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M14 5h14l10 10v28H14V5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M28 5v11h10M20 26h12M20 32h12M20 38h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div><div class="drop-zone__copy"><strong>把截图或 ZIP 放到这里</strong><span>或者点击下方按钮选择文件</span></div><button id="tax-choose" class="primary-button" type="button">选择报税附件</button><span class="upload-hint">支持 JPG、PNG、ZIP；最多 40 个文件，单个不超过 8 MB</span></div>
+      <button type="button" id="use-sample" class="secondary-button">使用示例数据</button>
       <div id="tax-file-list" class="module-file-list" aria-live="polite"></div>
       <p id="tax-status" class="upload-status" role="status" aria-live="polite">还没有选择附件</p>
       <div id="tax-progress" class="progress-card" hidden>
