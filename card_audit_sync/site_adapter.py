@@ -85,6 +85,10 @@ def _login(s: requests.Session) -> None:
         missing = ", ".join(n for n, v in (("FINANCE_USERNAME", user), ("FINANCE_PASSWORD", pwd)) if not v)
         raise SourceUnavailable(f"环境变量未设置：{missing}（凭据只能通过环境变量提供）")
     r = _request_with_retry(s, "GET", BASE_URL + "/login", timeout=30, allow_redirects=False)
+    if r.status_code == 530 and "1033" in r.text:
+        raise SourceUnavailable(
+            "上游财务网站暂时不可用（Cloudflare 1033）。请联系网站管理员恢复隧道后重试，无需修改登录信息。"
+        )
     token = re.search(r'csrf-token"\s+content="([0-9a-f]+)"', r.text)
     if not token:
         raise SourceUnavailable("登录页未返回 csrf-token，无法继续（未尝试任何绕过）")

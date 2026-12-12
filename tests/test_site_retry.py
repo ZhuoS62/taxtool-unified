@@ -84,6 +84,13 @@ def test_http_response_not_retried(monkeypatch):
     assert len(fake.calls) == 1
 
 
+def test_tunnel_failure_stops_before_submitting_credentials(monkeypatch):
+    fake = run_with(monkeypatch, [FakeResponse(530, "error code: 1033")])
+    with pytest.raises(SourceUnavailable, match="Cloudflare 1033"):
+        collect_from_site()
+    assert fake.calls == [("GET", site_adapter.BASE_URL + "/login")]
+
+
 def test_login_failure_not_retried(monkeypatch):
     # 密码错误 → POST /login 仍回登录页：立即报错，不刷 20 次
     fake = run_with(monkeypatch, [FakeResponse(200, LOGIN_HTML),
