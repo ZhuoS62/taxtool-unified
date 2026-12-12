@@ -3,7 +3,9 @@
 若原始文件不存在则跳过（不应伪造通过）。"""
 from __future__ import annotations
 
+import os
 import shutil
+import xml.etree.ElementTree as ET
 import zipfile
 from pathlib import Path
 
@@ -12,10 +14,38 @@ import pytest
 from card_audit_sync import source_adapter, sync
 from card_audit_sync.workbook_adapter import WorkbookOOXML
 
-REAL = Path("/Users/sw/Desktop/整理金额及汇率/收卡记录表-9.9.xlsx")
+REAL = Path(os.environ.get(
+    "TAXTOOL_WORKBOOK_0909", Path.home() / "Desktop/整理金额及汇率/收卡记录表-9.9.xlsx"
+))
 pytestmark = pytest.mark.skipif(not REAL.exists(), reason="真实工作簿不存在")
 
 COPY_NAME = "收卡记录表_本地测试副本.xlsx"
+
+
+def assert_formula_styles_only(original, updated, workbook):
+    """允许为两个新汇率公式追加绿色样式，原有样式定义必须完整保留。"""
+    ns = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
+    before = ET.fromstring(original)
+    after = ET.fromstring(updated)
+    fills = after.find(ns + "fills")
+    formats = after.find(ns + "cellXfs")
+    formula_styles = {
+        workbook._style_id_from_attrs(workbook.get_cell("专加", ref).attrs)
+        for ref in ("I10", "I11")
+    }
+    green_ids = {int(formats[sid].get("fillId")) for sid in formula_styles}
+    for fid in green_ids:
+        pattern = fills[fid].find(ns + "patternFill")
+        assert pattern.get("patternType") == "solid"
+        assert pattern.find(ns + "fgColor").get("rgb") == "FF92D050"
+
+    for name, allowed in (("fills", green_ids), ("cellXfs", formula_styles)):
+        old, new = before.find(ns + name), after.find(ns + name)
+        assert int(new.get("count")) == len(new)
+        assert set(range(len(old), len(new))) <= allowed
+        del new[len(old):]
+        new.set("count", old.get("count"))
+    assert ET.tostring(after) == ET.tostring(before)
 
 
 @pytest.fixture
@@ -63,7 +93,9 @@ def test_real_workbook_apply_preserves_structure(real_copy, tmp_path, monkeypatc
         changed = [n for n in names_after if z.read(n) != data_before[n]]
     sheet1 = WorkbookOOXML(str(REAL)).sheet_paths["专加"]
     sheet2 = WorkbookOOXML(str(REAL)).sheet_paths["代加"]
-    assert set(changed) <= {sheet1, sheet2, "xl/workbook.xml"}
+    assert set(changed) <= {sheet1, sheet2, "xl/workbook.xml", "xl/styles.xml"}
+    wb = WorkbookOOXML(str(real_copy))
+    assert_formula_styles_only(data_before["xl/styles.xml"], wb.entries["xl/styles.xml"], wb)
     # WPS 关键部件逐字节未动
     for keep in ["xl/cellimages.xml", "xl/_rels/cellimages.xml.rels",
                  "xl/metadata.xml", "customXml/item2.xml", "xl/sharedStrings.xml",
@@ -77,7 +109,6 @@ def test_real_workbook_apply_preserves_structure(real_copy, tmp_path, monkeypatc
             == sum(n.startswith("xl/media/") for n in names_before))
 
     # 目标单元格重读校验
-    wb = WorkbookOOXML(str(real_copy))
     expect = {
         ("专加", "F11"): 65, ("专加", "G11"): 400, ("专加", "H11"): 465,
         ("专加", "I11"): (65 * 4.6 + 400 * 0.5) / 465,

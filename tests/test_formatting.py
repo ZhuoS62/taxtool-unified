@@ -1,5 +1,6 @@
 """业务写入后的对齐与平均汇率显示格式。"""
 from pathlib import Path
+import os
 import shutil
 
 import pytest
@@ -9,7 +10,9 @@ from card_audit_sync.models import SourceRecord
 from card_audit_sync.workbook_adapter import WorkbookOOXML
 
 
-REAL = Path(__file__).parents[1] / "收卡记录表-9.12.xlsx"
+REAL = Path(os.environ.get(
+    "TAXTOOL_WORKBOOK_0912", Path(__file__).parents[1] / "收卡记录表-9.12.xlsx"
+))
 pytestmark = pytest.mark.skipif(not REAL.exists(), reason="当前业务工作簿不存在")
 
 
