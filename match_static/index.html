@@ -23,6 +23,7 @@
     </nav>
     <section class="wizard-card" aria-labelledby="match-title">
       <div class="card-heading"><div><p class="section-kicker">第 1 步 / 共 4 步</p><h2 id="match-title">上传匹配文件</h2><p class="helper">请分别选择 XboxAccount 表和导出账单，两个文件都选择后才能开始匹配。</p></div></div>
+      <button type="button" id="use-sample" class="secondary-button">使用示例数据</button>
       <div class="match-file-grid">
         <div id="match-xbox-drop" class="match-file-card"><p class="section-kicker">文件 1</p><h3>XboxAccount 表</h3><p>要被回填的 Excel 文件，可拖拽到此区域</p><input id="match-xbox" class="sr-only" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"><button id="match-xbox-choose" class="secondary-button" type="button">选择 XboxAccount 表</button><div id="match-xbox-info" class="module-file-list" aria-live="polite"><span class="empty-file">尚未选择</span></div></div>
         <div id="match-bill-drop" class="match-file-card"><p class="section-kicker">文件 2</p><h3>导出账单</h3><p>含卡密、代理、汇率的 Excel 文件，可拖拽到此区域</p><input id="match-bill" class="sr-only" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"><button id="match-bill-choose" class="secondary-button" type="button">选择导出账单</button><div id="match-bill-info" class="module-file-list" aria-live="polite"><span class="empty-file">尚未选择</span></div></div>

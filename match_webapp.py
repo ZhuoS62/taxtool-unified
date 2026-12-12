@@ -137,6 +137,16 @@ def index(request: Request):
     return HTMLResponse(template.replace("<!--AUTH_STATUS-->", identity))
 
 
+@app.get("/sample-account.xlsx")
+def sample_account():
+    return FileResponse(STATIC / "sample-account.xlsx")
+
+
+@app.get("/sample-bill.xlsx")
+def sample_bill():
+    return FileResponse(STATIC / "sample-bill.xlsx")
+
+
 @app.get("/styles.css")
 def styles():
     return FileResponse(SHARED_STATIC / "styles.css", media_type="text/css")
